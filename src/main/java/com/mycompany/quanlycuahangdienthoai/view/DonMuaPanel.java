@@ -120,7 +120,7 @@ public class DonMuaPanel extends JPanel implements RefreshablePanel {
                 }
                 UIHelper.selectComboByCode(cboSanPham, String.valueOf(tableModel.getValueAt(row, 2)));
                 txtSoLuong.setText(String.valueOf(tableModel.getValueAt(row, 3)));
-                txtThanhTien.setText(String.valueOf(tableModel.getValueAt(row, 4)));
+                txtThanhTien.setText(String.valueOf(tableModel.getValueAt(row, 4)).replace("đ", "").trim());
                 txtNgayMua.setText(String.valueOf(tableModel.getValueAt(row, 5)));
                 txtMaDonMua.setEditable(false);
             }
@@ -150,7 +150,7 @@ public class DonMuaPanel extends JPanel implements RefreshablePanel {
             String maSp = UIHelper.extractCode(spItem.toString());
             int sl = Validator.requirePositiveInt(txtSoLuong.getText(), "Số lượng");
             BigDecimal thanhTien = donMuaService.tinhThanhTien(maSp, sl);
-            txtThanhTien.setText(thanhTien.toPlainString());
+            txtThanhTien.setText(Validator.formatMoneyNumber(thanhTien));
         } catch (Exception ex) {
             UIHelper.handleException(this, ex, "tính thành tiền");
         }
@@ -177,7 +177,7 @@ public class DonMuaPanel extends JPanel implements RefreshablePanel {
         BigDecimal thanhTien;
         if (txtThanhTien.getText().trim().isEmpty()) {
             thanhTien = donMuaService.tinhThanhTien(maSp, soLuong);
-            txtThanhTien.setText(thanhTien.toPlainString());
+            txtThanhTien.setText(Validator.formatMoneyNumber(thanhTien));
         } else {
             thanhTien = Validator.requireNonNegativeMoney(txtThanhTien.getText(), "Thành tiền");
         }
@@ -280,7 +280,7 @@ public class DonMuaPanel extends JPanel implements RefreshablePanel {
                     dm.getMaKhachHang() == null ? "" : dm.getMaKhachHang(),
                     dm.getMaSanPham(),
                     dm.getSoLuong(),
-                    dm.getThanhTien() == null ? "0" : dm.getThanhTien().toPlainString(),
+                    Validator.formatMoney(dm.getThanhTien()),
                     dm.getNgayMuaHang() == null ? "" : dm.getNgayMuaHang().format(Validator.DATE_FORMATTER)
             });
         }

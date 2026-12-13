@@ -99,7 +99,7 @@ public class DonNhapPanel extends JPanel implements RefreshablePanel {
                 txtMaDonNhap.setText(String.valueOf(tableModel.getValueAt(row, 0)));
                 UIHelper.selectComboByCode(cboSanPham, String.valueOf(tableModel.getValueAt(row, 1)));
                 txtSoLuong.setText(String.valueOf(tableModel.getValueAt(row, 2)));
-                txtThanhTien.setText(String.valueOf(tableModel.getValueAt(row, 3)));
+                txtThanhTien.setText(String.valueOf(tableModel.getValueAt(row, 3)).replace("đ", "").trim());
                 txtNgayNhap.setText(String.valueOf(tableModel.getValueAt(row, 4)));
                 txtMaDonNhap.setEditable(false);
             }
@@ -219,7 +219,7 @@ public class DonNhapPanel extends JPanel implements RefreshablePanel {
                     dn.getMaDonNhap(),
                     dn.getMaSanPham(),
                     dn.getSoLuong(),
-                    dn.getThanhTien() == null ? "0" : dn.getThanhTien().toPlainString(),
+                    Validator.formatMoney(dn.getThanhTien()),
                     dn.getNgayNhapHang() == null ? "" : dn.getNgayNhapHang().format(Validator.DATE_FORMATTER)
             });
         }

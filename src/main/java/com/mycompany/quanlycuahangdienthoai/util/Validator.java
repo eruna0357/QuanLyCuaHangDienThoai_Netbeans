@@ -1,7 +1,9 @@
 package com.mycompany.quanlycuahangdienthoai.util;
 
 import java.math.BigDecimal;
-import java.text.NumberFormat;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -13,7 +15,15 @@ import java.util.Locale;
 public final class Validator {
 
     public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private static final NumberFormat VND_FORMAT = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"));
+    private static final DecimalFormat MONEY_FORMAT;
+
+    static {
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.forLanguageTag("vi-VN"));
+        symbols.setGroupingSeparator('.');
+        symbols.setDecimalSeparator(',');
+        MONEY_FORMAT = new DecimalFormat("#,##0", symbols);
+        MONEY_FORMAT.setRoundingMode(RoundingMode.HALF_UP);
+    }
 
     private Validator() {
     }
@@ -69,27 +79,37 @@ public final class Validator {
     }
 
     public static BigDecimal requireNonNegativeMoney(String raw, String fieldLabel) {
-        String text = requireNonBlank(raw, fieldLabel).replace(",", "").replace(".", "").trim();
-        // Nếu người dùng nhập số thập phân chuẩn có dấu chấm (vd: 15000000.00), giữ lại cách parse gốc trước
-        String normalized = raw.trim().replace(",", "");
-        try {
-            BigDecimal val = new BigDecimal(normalized);
-            if (val.compareTo(BigDecimal.ZERO) < 0) {
-                throw new IllegalArgumentException(fieldLabel + " không được âm.");
-            }
-            return val;
-        } catch (NumberFormatException ex) {
-            // Thử trường hợp người dùng nhập dấu chấm phân cách hàng nghìn (vd: 29.990.000)
-            try {
-                BigDecimal val = new BigDecimal(text);
-                if (val.compareTo(BigDecimal.ZERO) < 0) {
-                    throw new IllegalArgumentException(fieldLabel + " không được âm.");
-                }
-                return val;
-            } catch (NumberFormatException ex2) {
-                throw new IllegalArgumentException(fieldLabel + " phải là số tiền hợp lệ.");
-            }
+        String cleaned = requireNonBlank(raw, fieldLabel)
+                .replaceAll("(?i)(vnđ|vnd|đ)", "")
+                .replace(" ", "")
+                .trim();
+
+        if (cleaned.isEmpty()) {
+            throw new IllegalArgumentException(fieldLabel + " không được để trống.");
         }
+
+        BigDecimal val;
+        if (cleaned.matches("\\d+")) {
+            val = new BigDecimal(cleaned);
+        } else if (cleaned.matches("\\d{1,3}(\\.\\d{3})+")) {
+            // Định dạng phân cách hàng nghìn bằng dấu chấm (vd: 174.000.000)
+            val = new BigDecimal(cleaned.replace(".", ""));
+        } else if (cleaned.matches("\\d{1,3}(,\\d{3})+")) {
+            // Định dạng phân cách hàng nghìn bằng dấu phẩy (vd: 174,000,000)
+            val = new BigDecimal(cleaned.replace(",", ""));
+        } else if (cleaned.matches("\\d+\\.\\d{1,2}")) {
+            val = new BigDecimal(cleaned).setScale(0, RoundingMode.HALF_UP);
+        } else if (cleaned.matches("\\d+,\\d{1,2}")) {
+            val = new BigDecimal(cleaned.replace(",", ".")).setScale(0, RoundingMode.HALF_UP);
+        } else {
+            throw new IllegalArgumentException(
+                    fieldLabel + " phải là số tiền hợp lệ (ví dụ: 174000000 hoặc 174.000.000).");
+        }
+
+        if (val.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(fieldLabel + " không được âm.");
+        }
+        return val;
     }
 
     public static LocalDate requireDate(String raw, String fieldLabel) {
@@ -101,10 +121,14 @@ public final class Validator {
         }
     }
 
-    public static String formatMoney(BigDecimal amount) {
+    public static String formatMoneyNumber(BigDecimal amount) {
         if (amount == null) {
             return "0";
         }
-        return VND_FORMAT.format(amount) + " đ";
+        return MONEY_FORMAT.format(amount.setScale(0, RoundingMode.HALF_UP));
+    }
+
+    public static String formatMoney(BigDecimal amount) {
+        return formatMoneyNumber(amount) + "đ";
     }
 }

@@ -93,7 +93,7 @@ public class SanPhamPanel extends JPanel implements RefreshablePanel {
                 int row = table.convertRowIndexToModel(table.getSelectedRow());
                 txtMaSanPham.setText(String.valueOf(tableModel.getValueAt(row, 0)));
                 txtTenSanPham.setText(String.valueOf(tableModel.getValueAt(row, 1)));
-                String rawGia = String.valueOf(tableModel.getValueAt(row, 2)).replaceAll("[^0-9.]", "");
+                String rawGia = String.valueOf(tableModel.getValueAt(row, 2)).replace("đ", "").trim();
                 txtDonGia.setText(rawGia);
                 txtMaSanPham.setEditable(false);
             }
@@ -201,7 +201,7 @@ public class SanPhamPanel extends JPanel implements RefreshablePanel {
             tableModel.addRow(new Object[]{
                     sp.getMaSanPham(),
                     sp.getTenSanPham(),
-                    sp.getDonGia() == null ? "0" : sp.getDonGia().toPlainString()
+                    Validator.formatMoney(sp.getDonGia())
             });
         }
     }
