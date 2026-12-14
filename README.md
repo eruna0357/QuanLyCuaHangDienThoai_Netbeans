@@ -37,11 +37,17 @@
 - **`DonNhapService.java`**: Thêm/sửa/xóa đơn nhập đồng thời cộng/điều chỉnh tồn kho trong một transaction.
 - **`ThongKeService.java`**: Truy vấn tổng hợp SQL (`COUNT`, `SUM`, `GROUP BY`) phục vụ màn hình Thống kê.
 
-### 1.6. Tầng `view` & Lớp khởi chạy
-- **`MainFrame.java`**: Cửa sổ `JFrame` chính có `JMenuBar` (Hệ thống, Phân hệ), 6 tab làm việc và thanh trạng thái kết nối XAMPP.
-- **`KhachHangPanel.java`**, **`SanPhamPanel.java`**, **`KhoHangPanel.java`**, **`DonMuaPanel.java`**, **`DonNhapPanel.java`**: Giao diện nhập liệu, bảng `JTable`, Thêm / Sửa / Xóa / Tìm kiếm / Làm mới / Xuất CSV cho từng bảng.
-- **`ThongKePanel.java`**: Hiển thị các thẻ tổng quan và bảng thống kê doanh thu/tồn kho/nhập hàng theo từng sản phẩm.
-- **`UIHelper.java`** & **`RefreshablePanel.java`**: Thành phần hỗ trợ giao diện dùng chung.
+### 1.6. Tầng `view` (NetBeans JFrame Form kèm bảng Design `.form`) & Lớp khởi chạy
+Mỗi màn hình đều được thiết kế dưới dạng cặp **JFrame Form** (`*.java` + `*.form`) mở và chỉnh sửa trực quan được trong tab **Design** của Apache NetBeans:
+- **`MainFrame.java` / `MainFrame.form`**: Cửa sổ `JFrame` chính có `JMenuBar` (Hệ thống, Phân hệ), các nút mở nhanh từng phân hệ và thanh trạng thái kết nối XAMPP.
+- **`CauHinhXamppFrame.java` / `CauHinhXamppFrame.form`**: Biểu mẫu cấu hình Host/Port/Database/User/Password XAMPP lưu ra `db.local.properties`.
+- **`KhachHangFrame.java` / `KhachHangFrame.form`**: Biểu mẫu quản lý Khách hàng (Thêm / Sửa / Xóa / Tìm kiếm / Làm mới / Xuất CSV).
+- **`SanPhamFrame.java` / `SanPhamFrame.form`**: Biểu mẫu quản lý Sản phẩm.
+- **`KhoHangFrame.java` / `KhoHangFrame.form`**: Biểu mẫu quản lý Kho hàng.
+- **`DonMuaFrame.java` / `DonMuaFrame.form`**: Biểu mẫu quản lý Đơn khách mua hàng (tự tính thành tiền, cập nhật tồn kho).
+- **`DonNhapFrame.java` / `DonNhapFrame.form`**: Biểu mẫu quản lý Đơn nhập hàng (cộng/điều chỉnh tồn kho).
+- **`ThongKeFrame.java` / `ThongKeFrame.form`**: Biểu mẫu Thống kê doanh thu, chi phí nhập và tồn kho theo sản phẩm.
+- **`UIHelper.java`**: Tiện ích dùng chung cho các `JFrame` (`JTable`, hộp thoại tiếng Việt, xuất CSV).
 - **`QuanLyCuaHangDienThoai.java`**: Hàm `main` thiết lập System Look & Feel và mở `MainFrame`.
 
 ---

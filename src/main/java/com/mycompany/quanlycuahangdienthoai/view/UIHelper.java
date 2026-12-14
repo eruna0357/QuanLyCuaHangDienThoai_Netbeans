@@ -3,69 +3,29 @@ package com.mycompany.quanlycuahangdienthoai.view;
 import com.mycompany.quanlycuahangdienthoai.util.CsvExporter;
 import com.mycompany.quanlycuahangdienthoai.util.DBConnection;
 import java.awt.Component;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.Insets;
 import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
 import javax.swing.JComboBox;
-import javax.swing.JComponent;
 import javax.swing.JFileChooser;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import javax.swing.table.DefaultTableModel;
 
 /**
- * Tiện ích dùng chung cho các màn hình Swing nhằm tránh trùng lặp mã giao diện.
+ * Tiện ích dùng chung cho các {@code JFrame Form}.
  */
 public final class UIHelper {
-
-    public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 16);
-    public static final Font FONT_LABEL = new Font("Segoe UI", Font.PLAIN, 13);
-    public static final Font FONT_BOLD = new Font("Segoe UI", Font.BOLD, 13);
 
     private UIHelper() {
     }
 
-    public static DefaultTableModel createReadOnlyTableModel(String[] columns) {
-        return new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-    }
-
     public static void configureTable(JTable table) {
         table.setRowHeight(26);
-        table.setFont(FONT_LABEL);
-        table.getTableHeader().setFont(FONT_BOLD);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setAutoCreateRowSorter(true);
         table.getTableHeader().setReorderingAllowed(false);
-    }
-
-    public static void addFormRow(JComponent panel, int row, String labelText, JComponent field) {
-        GridBagConstraints gbcLabel = new GridBagConstraints();
-        gbcLabel.gridx = 0;
-        gbcLabel.gridy = row;
-        gbcLabel.insets = new Insets(5, 8, 5, 8);
-        gbcLabel.anchor = GridBagConstraints.WEST;
-        JLabel label = new JLabel(labelText);
-        label.setFont(FONT_LABEL);
-        panel.add(label, gbcLabel);
-
-        GridBagConstraints gbcField = new GridBagConstraints();
-        gbcField.gridx = 1;
-        gbcField.gridy = row;
-        gbcField.weightx = 1.0;
-        gbcField.fill = GridBagConstraints.HORIZONTAL;
-        gbcField.insets = new Insets(5, 4, 5, 8);
-        panel.add(field, gbcField);
     }
 
     public static void showInfo(Component parent, String message) {
