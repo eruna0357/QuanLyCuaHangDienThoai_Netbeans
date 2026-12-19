@@ -124,6 +124,7 @@ public class DonNhapFrame extends javax.swing.JFrame {
         btnXoa = new javax.swing.JButton();
         btnLamMoi = new javax.swing.JButton();
         btnXuatCsv = new javax.swing.JButton();
+        btnInHoaDon = new javax.swing.JButton();
         jLabel6 = new javax.swing.JLabel();
         txtTimKiem = new javax.swing.JTextField();
         btnTim = new javax.swing.JButton();
@@ -228,6 +229,13 @@ public class DonNhapFrame extends javax.swing.JFrame {
             }
         });
 
+        btnInHoaDon.setText("In hóa đơn");
+        btnInHoaDon.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnInHoaDonActionPerformed(evt);
+            }
+        });
+
         jLabel6.setText("Tìm kiếm:");
 
         txtTimKiem.addActionListener(new java.awt.event.ActionListener() {
@@ -286,7 +294,9 @@ public class DonNhapFrame extends javax.swing.JFrame {
                         .addComponent(btnLamMoi)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnXuatCsv)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 68, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnInHoaDon)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
                         .addComponent(jLabel6)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -309,6 +319,7 @@ public class DonNhapFrame extends javax.swing.JFrame {
                     .addComponent(btnXoa)
                     .addComponent(btnLamMoi)
                     .addComponent(btnXuatCsv)
+                    .addComponent(btnInHoaDon)
                     .addComponent(jLabel6)
                     .addComponent(txtTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnTim)
@@ -377,6 +388,20 @@ public class DonNhapFrame extends javax.swing.JFrame {
         UIHelper.exportTableWithChooser(this, tblDonNhap, "don_nhap_hang");
     }//GEN-LAST:event_btnXuatCsvActionPerformed
 
+    private void btnInHoaDonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInHoaDonActionPerformed
+        String selectedMaDon = null;
+        int selectedRow = tblDonNhap.getSelectedRow();
+        if (selectedRow >= 0) {
+            int modelRow = tblDonNhap.convertRowIndexToModel(selectedRow);
+            selectedMaDon = String.valueOf(tblDonNhap.getModel().getValueAt(modelRow, 0));
+        } else if (!txtMaDonNhap.getText().trim().isEmpty()) {
+            selectedMaDon = txtMaDonNhap.getText().trim();
+        }
+        InHoaDonNhapFrame invoiceFrame = new InHoaDonNhapFrame(this, selectedMaDon);
+        this.setVisible(false);
+        invoiceFrame.setVisible(true);
+    }//GEN-LAST:event_btnInHoaDonActionPerformed
+
     private void btnTimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTimActionPerformed
         try {
             fillTable(donNhapService.timKiem(txtTimKiem.getText()));
@@ -400,6 +425,7 @@ public class DonNhapFrame extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnHienTatCa;
+    private javax.swing.JButton btnInHoaDon;
     private javax.swing.JButton btnLamMoi;
     private javax.swing.JButton btnSua;
     private javax.swing.JButton btnThem;
